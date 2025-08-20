@@ -199,7 +199,7 @@ const Top10Card: React.FC<{ i: number; title: string; locked?: boolean; bg: stri
   locked,
   bg,
 }) => (
-  <div className="relative h-[260px] w-[180px] shrink-0">
+  <div className="relative h-[260px] w-[180px] shrink-0 snap-start">
     {/* Big index number */}
     <div className="pointer-events-none absolute -left-6 -top-8 select-none text-[160px] font-black leading-none text-white/10">
       {i}
@@ -227,7 +227,7 @@ const EpisodeCard: React.FC<{ title: string; locked?: boolean; bg: string }> = (
 }) => (
   <div
     className={classNames(
-      "relative h-[220px] w-[150px] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br p-3 text-white shadow-md",
+      "relative h-[220px] w-[150px] shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br p-3 text-white shadow-md snap-start",
       bg,
     )}
   >
@@ -241,7 +241,7 @@ const EpisodeCard: React.FC<{ title: string; locked?: boolean; bg: string }> = (
 );
 
 const RowScroller: React.FC<React.PropsWithChildren> = ({ children }) => (
-  <div className="no-scrollbar -mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-1">
+  <div className="no-scrollbar -mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-1 [scrollbar-color:transparent_transparent]">
     {children}
     <style>{`
       .no-scrollbar::-webkit-scrollbar{display:none}
