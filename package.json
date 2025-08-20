@@ -76,5 +76,13 @@
     "**/*.{ts,tsx,js,jsx}": [
       "eslint --fix"
     ]
+  },
+  "nextConfig": {
+    "experimental": {
+      "optimizePackageImports": "['lucide-react','framer-motion','@tanstack/react-query']"
+    },
+    "images": {
+      "remotePatterns": "[]"
+    }
   }
 }
