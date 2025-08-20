@@ -18,7 +18,14 @@
         "name": "next"
       }
     ],
+    "baseUrl": ".",
     "paths": {
+      "@/app/*": ["./src/app/*"],
+      "@/components/*": ["./src/components/*"],
+      "@/lib/*": ["./src/lib/*"],
+      "@/server/*": ["./src/server/*"],
+      "@/styles/*": ["./src/styles/*"],
+      "@/types/*": ["./src/types/*"],
       "@/*": ["./src/*"]
     }
   },
