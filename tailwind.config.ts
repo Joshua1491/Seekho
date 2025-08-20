@@ -1,8 +1,10 @@
 import type { Config } from "tailwindcss";
+import typography from "@tailwindcss/typography";
+import lineClamp from "@tailwindcss/line-clamp";
 
 const config = {
   darkMode: ["class"],
-  content: ["./src/**/*.{ts,tsx}", "./src/app/**/*.{ts,tsx}", "./src/components/**/*.{ts,tsx}"],
+  content: ["./src/**/*.{ts,tsx}"],
   theme: {
     container: {
       center: true,
@@ -98,6 +100,7 @@ const config = {
     "from-emerald-700",
     "to-teal-500",
   ],
+  plugins: [typography(), lineClamp()],
 } satisfies Config;
 
 export default config;

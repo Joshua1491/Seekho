@@ -113,7 +113,7 @@ const rows: {
 
 // --------------- UI ATOMS ---------------
 const Container: React.FC<React.PropsWithChildren> = ({ children }) => (
-  <div className="mx-auto w-full max-w-[1300px] px-4 md:px-6">{children}</div>
+  <div className="mx-auto w-full max-w-screen-xl px-4 md:px-6">{children}</div>
 );
 
 const Logo = () => (
