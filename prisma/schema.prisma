@@ -1,0 +1,275 @@
+// Prisma schema for Seekho-style practical learning platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  viewer
+  creator
+  editor
+  admin
+}
+
+enum CourseLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum Language {
+  en
+  hi
+  bn
+  ta
+  te
+  kn
+}
+
+enum VideoProvider {
+  mux
+  external
+}
+
+enum BannerPosition {
+  hero
+  mid
+  footer
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String?
+  email     String    @unique
+  image     String?
+  role      UserRole  @default(viewer)
+  createdAt DateTime  @default(now())
+
+  createdCourses Course[] @relation("CreatedCourses")
+  enrollments    Enrollment[]
+  progresses     Progress[]
+  bookmarks      Bookmark[]
+  auditLogs      AuditLog[]  @relation("UserAuditLogs")
+}
+
+model Creator {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  bio       String?
+  avatarUrl String?
+  socials   Json?
+
+  courses Course[]
+}
+
+model Topic {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  description String?
+  icon        String?
+
+  courses Course[]
+  faqs    FAQ[]
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  slug  String @unique
+  title String
+
+  courses Course[]
+}
+
+model Course {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  title         String
+  subtitle      String?
+  description   String?
+  heroImage     String?
+  level         CourseLevel   @default(beginner)
+  language      Language      @default(en)
+  isPublished   Boolean       @default(false)
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+
+  // Relations
+  createdBy     User?         @relation("CreatedCourses", fields: [createdById], references: [id])
+  createdById   String?
+  primaryTopic  Topic?        @relation(fields: [primaryTopicId], references: [id])
+  primaryTopicId String?
+  modules       Module[]
+  lessons       Lesson[]
+  creators      Creator[]
+  tags          Tag[]
+  collections   CollectionItem[]
+  enrollments   Enrollment[]
+  testimonials  Testimonial[]
+  bookmarks     Bookmark[]
+
+  @@index([createdAt])
+  @@index([primaryTopicId])
+}
+
+model Module {
+  id          String  @id @default(cuid())
+  course      Course  @relation(fields: [courseId], references: [id])
+  courseId    String
+  index       Int
+  title       String
+  description String?
+  lessons     Lesson[]
+
+  @@index([courseId])
+  @@index([index])
+}
+
+model Lesson {
+  id            String        @id @default(cuid())
+  course        Course        @relation(fields: [courseId], references: [id])
+  courseId      String
+  module        Module        @relation(fields: [moduleId], references: [id])
+  moduleId      String
+  index         Int
+  title         String
+  synopsis      String?
+  durationSec   Int           @default(0)
+  videoProvider VideoProvider @default(external)
+  muxAssetId    String?
+  muxPlaybackId String?
+  externalUrl   String?
+  posterImage   String?
+  isFreePreview Boolean       @default(false)
+  isPublished   Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  progresses Progress[]
+  bookmarks  Bookmark[]
+
+  @@index([courseId])
+  @@index([moduleId])
+  @@index([index])
+}
+
+model Collection {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  title       String
+  description String?
+  heroImage   String?
+  items       CollectionItem[]
+}
+
+model CollectionItem {
+  id           String   @id @default(cuid())
+  collection   Collection @relation(fields: [collectionId], references: [id])
+  collectionId String
+  course       Course    @relation(fields: [courseId], references: [id])
+  courseId     String
+  index        Int
+
+  @@index([collectionId])
+  @@index([courseId])
+  @@unique([collectionId, index])
+}
+
+model Banner {
+  id        String         @id @default(cuid())
+  title     String
+  ctaLabel  String?
+  ctaHref   String?
+  image     String
+  isActive  Boolean        @default(true)
+  position  BannerPosition @default(hero)
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  course    Course   @relation(fields: [courseId], references: [id])
+  courseId  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model Progress {
+  id             String   @id @default(cuid())
+  user           User     @relation(fields: [userId], references: [id])
+  userId         String
+  lesson         Lesson   @relation(fields: [lessonId], references: [id])
+  lessonId       String
+  secondsWatched Int      @default(0)
+  completed      Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model Bookmark {
+  id        String  @id @default(cuid())
+  user      User    @relation(fields: [userId], references: [id])
+  userId    String
+  course    Course? @relation(fields: [courseId], references: [id])
+  courseId  String?
+  lesson    Lesson? @relation(fields: [lessonId], references: [id])
+  lessonId  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([courseId])
+  @@index([lessonId])
+  @@unique([userId, courseId])
+  @@unique([userId, lessonId])
+}
+
+model FAQ {
+  id       String  @id @default(cuid())
+  question String
+  answer   String
+  topic    Topic?  @relation(fields: [topicId], references: [id])
+  topicId  String?
+
+  @@index([topicId])
+}
+
+model Testimonial {
+  id        String  @id @default(cuid())
+  author    String
+  role      String?
+  message   String
+  avatarUrl String?
+  course    Course? @relation(fields: [courseId], references: [id])
+  courseId  String?
+
+  @@index([courseId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     User?    @relation("UserAuditLogs", fields: [actorId], references: [id])
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  diff      Json?
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+}
+
+// NOTE: Full-text search will be implemented via a raw migration adding a tsvector GIN index on Course(title, subtitle, description) and Lesson(title)
+
